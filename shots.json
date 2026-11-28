@@ -1,0 +1,6 @@
+[
+  {"file": "1-overview-desktop.jpg", "width": 1280, "height": 720, "note": "Overview dashboard with key indicators and trend chart"},
+  {"file": "2-economy-desktop.jpg", "width": 1280, "height": 720, "note": "Economy page with GDP, inflation, trade, and sector charts"},
+  {"file": "3-education-desktop.jpg", "width": 1280, "height": 720, "note": "Education page with enrollment and literacy charts"},
+  {"file": "4-table-phone.jpg", "width": 390, "height": 844, "note": "Data table page at phone width with sort/search controls"}
+]
