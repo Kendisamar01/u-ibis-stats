@@ -1,17 +1,38 @@
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './app/vendor/makefun-frontend.ts';
 
-const here = fileURLToPath(new URL('.', import.meta.url));
-const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const repoRoot = resolve(fileURLToPath(new URL('.', import.meta.url)));
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const appSource = join(repoRoot, 'app');
+const screenshotsSource = join(repoRoot, 'screenshots');
+const appOutput = join(outputDir, 'app');
+const screenshotsOutput = join(outputDir, 'screenshots');
+const dossierOutput = join(outputDir, 'dossier.json');
 
-mkdirSync(out, { recursive: true });
-cpSync(join(here, 'app'), join(out, 'app'), { recursive: true });
-mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+function ensureOutputDirectories() {
+  mkdirSync(outputDir, { recursive: true });
+  mkdirSync(screenshotsOutput, { recursive: true });
+}
 
-writeFileSync(
-  join(out, 'dossier.json'),
-  buildDossier(out, { text_max_bytes: 163840, screenshots: { max: 4, max_bytes: 262144 }, app_max_files: 993, app_max_bytes: 16777216 }),
-);
+function copyStaticAssets() {
+  cpSync(appSource, appOutput, { recursive: true });
+  if (existsSync(screenshotsSource)) {
+    cpSync(screenshotsSource, screenshotsOutput, { recursive: true });
+  }
+}
+
+function writeDossier() {
+  const dossier = buildDossier(outputDir, {
+    text_max_bytes: 163840,
+    screenshots: { max: 4, max_bytes: 262144 },
+    app_max_files: 993,
+    app_max_bytes: 16777216,
+  });
+  writeFileSync(dossierOutput, dossier);
+}
+
+ensureOutputDirectories();
+copyStaticAssets();
+writeDossier();
